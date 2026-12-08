@@ -86,7 +86,8 @@ import CoreLocation
     }
 
     func create(name: String, gameName: String, radius: Double, days: Int, startHour: Int, endHour: Int, home: String) async {
-        let center = location?.coordinate ?? (await geocode(home))
+        var center = location?.coordinate
+        if center == nil { center = await geocode(home) }
         guard let center else { message = "Turn on location or enter a home address to place the zone."; return }
         let cal = Calendar.current
         var windows: [[String: Double]] = []
