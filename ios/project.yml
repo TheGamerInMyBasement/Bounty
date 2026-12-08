@@ -13,10 +13,14 @@ targets:
       properties:
         CFBundleDisplayName: Bounty
         UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: Bounty uses your location to run the game and check captures and quests.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.bounty
         SWIFT_VERSION: "5.9"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"

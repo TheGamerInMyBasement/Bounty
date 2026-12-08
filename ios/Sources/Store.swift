@@ -11,7 +11,7 @@ import StoreKit
     func attach(_ app: AppModel) {
         guard self.app == nil else { return }
         self.app = app
-        listener = Task { for await result in Transaction.updates { await handle(result) } }
+        listener = Task { for await result in StoreKit.Transaction.updates { await handle(result) } }
         Task { plus = (try? await Product.products(for: [Self.plusID]))?.first }
     }
 
@@ -30,11 +30,11 @@ import StoreKit
 
     func restore() async {
         try? await AppStore.sync()
-        for await result in Transaction.currentEntitlements { await handle(result) }
+        for await result in StoreKit.Transaction.currentEntitlements { await handle(result) }
         await app?.refreshAccount()
     }
 
-    private func handle(_ result: VerificationResult<Transaction>) async {
+    private func handle(_ result: VerificationResult<StoreKit.Transaction>) async {
         guard let app, case .verified(let t) = result, t.productID == Self.plusID else { return }
         do {
             let _: Empty = try await app.request("POST", "/iap/verify", ["signedTransaction": result.jwsRepresentation])

@@ -15,6 +15,7 @@ struct Avatar: View {
 
 @main struct BountyApp: App {
     @StateObject private var model = AppModel()
+    @StateObject private var store = StoreModel()
     var body: some Scene {
         WindowGroup {
             Group {
@@ -23,7 +24,10 @@ struct Avatar: View {
                 else { MainTabs() }
             }
             .environmentObject(model)
+            .environmentObject(store)
+            .task { store.attach(model) }
             .tint(Theme.accent)
+            .preferredColorScheme(.dark)
             .overlay(alignment: .top) {
                 if let m = model.message {
                     Text(m).font(.footnote.weight(.medium)).foregroundStyle(.white)
@@ -38,11 +42,11 @@ struct Avatar: View {
 struct MainTabs: View {
     var body: some View {
         TabView {
-            MapTab().tabItem { Label("Map", systemImage: "map") }
-            QuestsTab().tabItem { Label("Quests", systemImage: "list.bullet.clipboard") }
-            ShopTab().tabItem { Label("Shop", systemImage: "bag") }
-            ChatTab().tabItem { Label("Chat", systemImage: "bubble.left") }
-            ProfileTab().tabItem { Label("Profile", systemImage: "person.crop.circle") }
+            TargetView().tabItem { Label("Target", image: "ic-crosshair") }
+            MapTab().tabItem { Label("Map", image: "ic-map") }
+            QuestsTab().tabItem { Label("Quests", image: "ic-flag") }
+            ShopTab().tabItem { Label("Shop", image: "ic-bag") }
+            ProfileTab().tabItem { Label("Profile", image: "ic-user") }
         }
     }
 }

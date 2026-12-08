@@ -20,7 +20,7 @@ struct QuestsTab: View {
                     }
                 }
             }
-            .navigationTitle("Quests")
+            .screen().navigationTitle("Quests")
         }
     }
 }
@@ -39,6 +39,7 @@ struct ShopTab: View {
                     Section("Your items") {
                         ForEach(me.inventory) { i in
                             HStack {
+                                Glyph(name: "ic-\(i.key)")
                                 Text(i.name)
                                 Text("x\(i.count)").foregroundStyle(.secondary)
                                 Spacer()
@@ -59,6 +60,7 @@ struct ShopTab: View {
                     Section(cat) {
                         ForEach(shop.filter { $0.cat == cat }) { item in
                             HStack {
+                                Glyph(name: "ic-\(item.key)")
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name)
                                     Text(item.detail).font(.caption).foregroundStyle(.secondary)
@@ -71,7 +73,7 @@ struct ShopTab: View {
                     }
                 }
             }
-            .navigationTitle("Shop")
+            .screen().navigationTitle("Shop")
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Text("\(coins) coins").font(.subheadline.weight(.semibold)) } }
         }
     }
@@ -89,8 +91,15 @@ struct ChatTab: View {
                             .foregroundStyle(m.name == "System" ? Color.secondary : Theme.accent)
                         Text(m.text)
                     }
+                    .contextMenu {
+                        if m.name != "System" {
+                            Button("Report message", role: .destructive) {
+                                Task { await model.act("POST", "/report", ["targetName": m.name, "reason": m.text]) }
+                            }
+                        }
+                    }
                 }
-                .listStyle(.plain)
+                .listStyle(.plain).screen()
                 HStack {
                     TextField("Message", text: $text).textFieldStyle(.roundedBorder)
                     Button("Send") {

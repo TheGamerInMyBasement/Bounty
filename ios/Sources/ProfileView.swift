@@ -8,7 +8,13 @@ struct ProfileTab: View {
     @State private var symbol = "person.fill"
     @State private var color = "1F3A60"
     private let symbols = ["person.fill", "bolt.fill", "flame.fill", "leaf.fill", "star.fill", "shield.fill", "moon.fill", "pawprint.fill"]
-    private let colors = ["1F3A60", "7A1F2B", "2E6B4F", "5B3F8C", "B26A00", "3B3B3B"]
+    private let colors = ["B3202A", "1F3A60", "2E6B4F", "5B3F8C", "B26A00", "3B3B3B"]
+    private let premiumSymbols = ["crown.fill", "eye.fill", "hare.fill", "scope", "sparkles", "atom", "ant.fill", "tortoise.fill"]
+
+    private func pick(_ sym: String) {
+        if premiumSymbols.contains(sym) && !model.unlocked("avatars") { model.message = "That icon unlocks at career level 4, or with Plus." }
+        else { symbol = sym }
+    }
 
     var body: some View {
         if let s = model.state {
@@ -54,7 +60,7 @@ struct ProfileTab: View {
                             HStack {
                                 Text("\(i + 1)").frame(width: 24, alignment: .leading).foregroundStyle(.secondary)
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(r.name)
+                                    HStack(spacing: 4) { Text(r.name); if r.flair { Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow) } }
                                     if r.bounty > 0 {
                                         Text("Bounty \(r.bounty)").font(.caption).foregroundStyle(Color(hex: "9B1C1C"))
                                     }
@@ -69,6 +75,15 @@ struct ProfileTab: View {
                                                 Task { await model.act("POST", "/bounty", ["targetId": r.id, "amount": a]) }
                                             }
                                         }
+                                    Divider()
+                                        Button("Report player", role: .destructive) {
+                                            Task { await model.act("POST", "/report", ["targetId": r.id, "reason": "Reported from leaderboard"]) }
+                                        }
+                                        if s.game.isHost {
+                                            Button("Remove from game", role: .destructive) {
+                                                Task { await model.act("POST", "/kick", ["targetId": r.id]) }
+                                            }
+                                        }
                                     } label: { Image(systemName: "scope") }
                                 }
                             }
@@ -78,9 +93,10 @@ struct ProfileTab: View {
                     Section("Appearance") {
                         TextField("Name", text: $name)
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
-                            ForEach(symbols, id: \.self) { sym in
-                                Button { symbol = sym } label: {
+                            ForEach(symbols + premiumSymbols, id: \.self) { sym in
+                                Button { pick(sym) } label: {
                                     Avatar(symbol: sym, color: color, size: 44)
+                                        .opacity(premiumSymbols.contains(sym) && !model.unlocked("avatars") ? 0.3 : 1)
                                         .overlay(Circle().stroke(Theme.accent, lineWidth: symbol == sym ? 3 : 0).padding(-3))
                                 }.buttonStyle(.plain)
                             }
@@ -98,17 +114,18 @@ struct ProfileTab: View {
                             Task { await model.act("PUT", "/me", ["name": name, "avatar": symbol, "color": color]) }
                         }
                     }
+                    PerksSection()
                     Section("Game") {
                         LabeledContent("Name", value: s.game.name)
                         LabeledContent("Code", value: s.game.code)
                         TextField("Server", text: $model.server)
                             .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                         LabeledContent("Ends", value: Date(timeIntervalSince1970: s.game.endsAt / 1000).formatted(date: .abbreviated, time: .shortened))
-                        Button("Leave game", role: .destructive) { model.signOut() }
+                        Button("Leave game", role: .destructive) { Task { await model.leave() } }
                     }
                 }
-                .navigationTitle("Profile")
-                .onAppear { name = me.name; symbol = me.avatar; color = me.color }
+                .screen().navigationTitle("Profile")
+                .onAppear { name = me.name; symbol = me.avatar; color = me.color; Task { await model.refreshAccount() } }
             }
         }
     }

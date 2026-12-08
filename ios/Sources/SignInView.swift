@@ -5,6 +5,7 @@ import CoreLocation
 struct SignInView: View {
     @EnvironmentObject var model: AppModel
     @State private var mode = 0
+    @State private var gameMode = "assassin"
     @State private var name = ""
     @State private var home = ""
     @State private var gameName = ""
@@ -31,11 +32,17 @@ struct SignInView: View {
                 if mode == 0 {
                     Section("Game") {
                         TextField("Game name", text: $gameName)
+                        Picker("Mode", selection: $gameMode) {
+                            Text("Assassin ring").tag("assassin")
+                            Text("Free for all").tag("ffa")
+                        }
                         Picker("Zone size", selection: $radius) {
                             Text("Yard").tag(60.0); Text("Neighborhood").tag(600.0); Text("Town").tag(6000.0)
                             Text("Region").tag(60000.0); Text("State").tag(400000.0)
                         }
                         Stepper("Length: \(days) days", value: $days, in: 1...60)
+                        Text(model.unlocked("bigGames") ? "Your games hold up to 100 players." : "Free games hold up to 12 players. Reach career level 10 or get Plus for 100.")
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
                     Section("Daily capture hours") {
                         Picker("Opens", selection: $startHour) { ForEach(0..<24, id: \.self) { Text(hour($0)).tag($0) } }
@@ -55,7 +62,7 @@ struct SignInView: View {
                         Task {
                             busy = true
                             if mode == 0 {
-                                await model.create(name: name, gameName: gameName, radius: radius, days: days, startHour: startHour, endHour: endHour, home: home)
+                                await model.create(name: name, gameName: gameName, radius: radius, days: days, startHour: startHour, endHour: endHour, mode: gameMode, home: home)
                             } else {
                                 await model.join(name: name, code: code, home: home)
                             }
@@ -67,7 +74,8 @@ struct SignInView: View {
                     Text("Your home address is only used to hide you near your house. It is stored on the server and never sent to other players.")
                 }
             }
-            .navigationTitle("Bounty")
+            .screen().navigationTitle("Bounty")
+            .onAppear { model.beginLocation(); Task { await model.refreshAccount() } }
         }
     }
 }

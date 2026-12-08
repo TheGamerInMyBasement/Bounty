@@ -5,6 +5,8 @@ import CoreLocation
 struct MapTab: View {
     @EnvironmentObject var model: AppModel
     @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
+    @State private var mapCenter: CLLocationCoordinate2D?
+    @State private var showZones = false
 
     private func meters(_ lat: Double, _ lng: Double) -> Double {
         model.location?.distance(from: CLLocation(latitude: lat, longitude: lng)) ?? .infinity
@@ -13,7 +15,7 @@ struct MapTab: View {
     var body: some View {
         if let s = model.state {
             let g = s.game
-            let near = s.players.filter { meters($0.lat, $0.lng) <= g.captureRange + 5 }
+            let near = s.players.filter { meters($0.lat, $0.lng) <= g.captureRange + 5 && (g.mode == "ffa" || $0.id == s.me.target?.id) }
             ZStack {
                 Map(position: $position) {
                     UserAnnotation()
@@ -22,6 +24,11 @@ struct MapTab: View {
                     if let h = s.me.home {
                         MapCircle(center: .init(latitude: h.lat, longitude: h.lng), radius: g.homeRadius)
                             .foregroundStyle(.green.opacity(0.15))
+                    }
+                    ForEach(g.zones) { z in
+                        MapCircle(center: .init(latitude: z.lat, longitude: z.lng), radius: z.radius)
+                            .foregroundStyle((z.type == "safe" ? Color.green : Color.orange).opacity(0.18))
+                            .stroke(z.type == "safe" ? Color.green : Color.orange, lineWidth: 1.5)
                     }
                     ForEach(s.quests.filter { !$0.done }) { q in
                         Marker(q.title, systemImage: "flag.fill", coordinate: .init(latitude: q.lat, longitude: q.lng))
@@ -33,7 +40,14 @@ struct MapTab: View {
                         }
                     }
                 }
-                .mapStyle(.standard(elevation: .realistic))
+                .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
+                .onMapCameraChange(frequency: .onEnd) { ctx in mapCenter = ctx.region.center }
+                .overlay { if showZones { Glyph(name: "ic-crosshair", size: 36).foregroundStyle(Theme.accent) } }
+                .sheet(isPresented: $showZones) {
+                    ZoneEditor(center: mapCenter ?? model.location?.coordinate)
+                        .presentationDetents([.fraction(0.4), .large])
+                        .presentationBackgroundInteraction(.enabled)
+                }
 
                 VStack {
                     HStack(spacing: 10) {
@@ -44,6 +58,7 @@ struct MapTab: View {
                         }
                         Spacer()
                         Text("\(s.me.coins) coins").font(.subheadline.weight(.semibold))
+                        if g.isHost { Button { showZones = true } label: { Glyph(name: "ic-zone") } }
                     }
                     .padding(12).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal)
                     HStack(spacing: 6) {
