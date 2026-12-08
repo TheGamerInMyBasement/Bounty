@@ -1,0 +1,22 @@
+name: Bounty
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Bounty:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Bounty
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocationWhenInUseUsageDescription: Bounty uses your location to run the game and check captures and quests.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.bounty
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"

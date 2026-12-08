@@ -1,0 +1,9 @@
+# Named tunnel config, used once you own a domain.
+# Replace the tunnel id, username and hostname.
+tunnel: bounty
+credentials-file: /Users/YOU/.cloudflared/TUNNEL-ID.json
+
+ingress:
+  - hostname: api.yourdomain.com
+    service: http://localhost:8787
+  - service: http_status:404
