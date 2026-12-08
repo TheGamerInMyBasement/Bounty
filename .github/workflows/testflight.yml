@@ -1,0 +1,26 @@
+name: testflight
+on: workflow_dispatch
+
+jobs:
+  upload:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        run: brew install xcodegen && cd ios && xcodegen
+      - name: Save App Store Connect key
+        run: |
+          mkdir -p ~/private_keys
+          echo "${{ secrets.ASC_KEY }}" > ~/private_keys/AuthKey.p8
+      - name: Archive
+        run: |
+          xcodebuild archive -project ios/Bounty.xcodeproj -scheme Bounty \
+            -destination 'generic/platform=iOS' -archivePath build/Bounty.xcarchive \
+            DEVELOPMENT_TEAM=${{ secrets.TEAM_ID }} CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey.p8 -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+      - name: Upload to TestFlight
+        run: |
+          xcodebuild -exportArchive -archivePath build/Bounty.xcarchive \
+            -exportOptionsPlist ios/ExportOptions.plist -exportPath build/out \
+            -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey.p8 -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}

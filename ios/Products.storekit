@@ -1,0 +1,27 @@
+{
+  "identifier": "B0A71111",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6700000001",
+      "localizations": [
+        {
+          "description": "Unlock every perk now. They can all be earned by playing.",
+          "displayName": "Bounty Plus",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.bounty.plus",
+      "referenceName": "Bounty Plus",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

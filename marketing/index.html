@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounty. Everyone gets a target.</title>
+<meta name="description" content="Bounty runs your elimination game on a real map: assigned targets, capture windows, safe zones and a shop. Built for friend groups and senior classes.">
+<style>
+:root{--bg:#0a0b0f;--panel:#15171d;--line:rgba(255,255,255,.09);--text:#eceef2;--muted:#9aa0ab;--red:#e03a3e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,"Helvetica Neue",Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:14px}
+.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo .i{color:var(--red)}
+.btn{display:inline-block;padding:13px 22px;border-radius:10px;background:var(--red);color:#fff;font-weight:600}
+.btn.ghost{background:none;border:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin:0 0 14px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:48px 0 88px}
+h1{font-size:clamp(40px,6.4vw,70px);line-height:1.03;margin:0 0 20px;letter-spacing:-.025em}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 14px;letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:19px;max-width:30em;margin:0 0 28px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.steps,.grid{display:grid;gap:16px;grid-template-columns:repeat(3,1fr);margin-top:32px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{margin:10px 0 6px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:15px}
+.num{font:700 13px/1 ui-monospace,Menlo,monospace;color:var(--red);letter-spacing:.1em}
+.shop{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px}
+.shop div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center;font-size:14px}
+.shop .i{display:block;margin:0 auto 8px;color:var(--red)}
+details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0}
+.cta{text-align:center}.cta .lead{margin-left:auto;margin-right:auto}
+footer{padding:36px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.sweep{transform-origin:200px 200px;animation:spin 7s linear infinite}
+.blip{animation:pulse 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.sweep,.blip{animation:none}}
+@media (max-width:780px){.hero,.steps,.grid{grid-template-columns:1fr}.shop{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol><symbol id="map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></symbol><symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></symbol><symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol><symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="zone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.5"/></symbol><symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol><symbol id="ward" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="armor" viewBox="0 0 24 24"><path d="M6 4h12l2 4v4c0 5-3.5 7-8 8-4.5-1-8-3-8-8V8zM4 10h16M12 4v16"/></symbol><symbol id="cloak" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11l-3-2-2 2-2-2-2 2-2-2z"/><circle cx="9.5" cy="11" r="1"/><circle cx="14.5" cy="11" r="1"/></symbol><symbol id="radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></symbol><symbol id="reach" viewBox="0 0 24 24"><path d="M4 12h16M15 7l5 5-5 5M4 7v10"/></symbol><symbol id="boost" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></symbol><symbol id="xpboost" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="revive" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol><symbol id="deepcloak" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11l-3-2-2 2-2-2-2 2-2-2z"/><circle cx="9.5" cy="11" r="1"/><circle cx="14.5" cy="11" r="1"/></symbol></svg>
+<div class="wrap">
+<nav><a class="logo" href="#"><svg class="i"><use href="#crosshair"/></svg>Bounty</a><a class="btn ghost" href="#download">Get the app</a></nav>
+
+<header class="hero">
+<div>
+<p class="eyebrow">Live action elimination</p>
+<h1>Everyone gets a target. One of you walks away.</h1>
+<p class="lead">Bounty runs the whole game on a real map. It assigns targets, opens and closes the capture hours, protects the places that should be off limits, and keeps score.</p>
+<div class="row"><a class="btn" href="#download">Start a game</a><a class="btn ghost" href="#how">How it works</a></div>
+</div>
+<svg viewBox="0 0 400 400" role="img" aria-label="Radar showing nearby players">
+<defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e03a3e" stop-opacity=".0"/><stop offset="1" stop-color="#e03a3e" stop-opacity=".35"/></radialGradient></defs>
+<g fill="none" stroke="#e03a3e" stroke-opacity=".35"><circle cx="200" cy="200" r="190"/><circle cx="200" cy="200" r="130"/><circle cx="200" cy="200" r="70"/><path d="M200 10v380M10 200h380"/></g>
+<path class="sweep" d="M200 200 200 10A190 190 0 0 1 335 65Z" fill="url(#g)"/>
+<g fill="#e03a3e"><circle class="blip" cx="276" cy="124" r="6"/><circle class="blip" cx="130" cy="262" r="6" style="animation-delay:1.2s"/><circle class="blip" cx="300" cy="260" r="6" style="animation-delay:2s"/><circle cx="200" cy="200" r="7" fill="#eceef2"/></g>
+</svg>
+</header>
+
+<section id="how">
+<p class="eyebrow">How it works</p><h2>Three steps, no spreadsheet.</h2>
+<div class="steps">
+<div class="card"><span class="num">01</span><h3>Make the game</h3><p>Pick the size of the play area, the length of the game and the hours when captures are allowed. Share the code.</p></div>
+<div class="card"><span class="num">02</span><h3>Get your target</h3><p>When the host starts, every player is handed one name. You see roughly how far away they are, never exactly where.</p></div>
+<div class="card"><span class="num">03</span><h3>Make the capture</h3><p>Get close during a capture window and confirm in the app. You take over their target. The ring tightens until one player is left.</p></div>
+</div>
+</section>
+
+<section>
+<p class="eyebrow">Built for the real thing</p><h2>The details that make it fair.</h2>
+<div class="grid">
+<div class="card"><svg class="i"><use href="#zone"/></svg><h3>Custom zones</h3><p>Draw safe zones around schools, jobs and homes. Add hot zones where captures pay more.</p></div>
+<div class="card"><svg class="i"><use href="#flag"/></svg><h3>Capture windows</h3><p>Set the hours the game is live, like 6 to 9 PM. Outside them nobody can touch you.</p></div>
+<div class="card"><svg class="i"><use href="#cloak"/></svg><h3>Home privacy</h3><p>Stay inside your home radius and you disappear from every other phone. Your address is never shared.</p></div>
+<div class="card"><svg class="i"><use href="#xpboost"/></svg><h3>Levels and ranks</h3><p>Quests and captures earn XP. Climb from Recruit to Legend and unlock badges.</p></div>
+<div class="card"><svg class="i"><use href="#crosshair"/></svg><h3>Bounties</h3><p>Pay coins to put a price on someone. Whoever captures them collects it.</p></div>
+<div class="card"><svg class="i"><use href="#map"/></svg><h3>One shared map</h3><p>From a backyard to a whole state. Quests, zones and your own position, all in one view.</p></div>
+</div>
+</section>
+
+<section>
+<p class="eyebrow">The shop</p><h2>Ten ways to stay alive, or end someone else.</h2>
+<div class="shop">
+<div><svg class="i"><use href="#shield"/></svg>Shield</div><div><svg class="i"><use href="#ward"/></svg>Ward</div><div><svg class="i"><use href="#armor"/></svg>Armor plate</div><div><svg class="i"><use href="#cloak"/></svg>Cloak</div><div><svg class="i"><use href="#radar"/></svg>Radar</div>
+<div><svg class="i"><use href="#reach"/></svg>Extended reach</div><div><svg class="i"><use href="#boost"/></svg>Double bounty</div><div><svg class="i"><use href="#xpboost"/></svg>XP surge</div><div><svg class="i"><use href="#cloak"/></svg>Deep cloak</div><div><svg class="i"><use href="#revive"/></svg>Revive</div>
+</div>
+</section>
+
+<section>
+<p class="eyebrow">Fair play</p><h2>Play it like a game, because it is one.</h2>
+<div class="steps">
+<div class="card"><h3>Only players are targets</h3><p>Nobody is ever hunted who did not join your game with the code.</p></div>
+<div class="card"><h3>You agree on the method</h3><p>Bounty keeps the score. Whether a capture is a tag, a water pistol or a sock is up to your group. Decide first.</p></div>
+<div class="card"><h3>Keep it safe</h3><p>No running into traffic, no trespassing, no ambushes where people work or learn. Safe zones exist for this.</p></div>
+</div>
+</section>
+
+<section>
+<p class="eyebrow">Questions</p><h2>Before you ask.</h2>
+<details><summary>How many people can play?</summary><p>As many as join with your code. Assassin mode needs at least two. Larger groups make for a longer ring.</p></details>
+<details><summary>Can people see where I live?</summary><p>No. You enter an address once so the app can hide you near it. Other players never receive it.</p></details>
+<details><summary>What if I do not want to play any more?</summary><p>Leave from the profile screen. Your hunter simply inherits your target.</p></details>
+<details><summary>Does it drain my battery?</summary><p>It reports your position only while the app is open.</p></details>
+</section>
+
+<section class="cta" id="download">
+<h2>Pick your group. Pick a start date.</h2>
+<p class="lead">Bounty is in private testing. Message us for an invite and your first game code.</p>
+<a class="btn" href="mailto:hello@yourdomain.com">Request an invite</a>
+</section>
+<footer>Bounty. A game for people who agreed to play.</footer>
+</div>
+</body>
+</html>

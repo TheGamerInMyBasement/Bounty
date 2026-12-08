@@ -1,0 +1,15 @@
+[Unit]
+Description=Bounty game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=admin
+WorkingDirectory=/home/admin/Bounty/server
+EnvironmentFile=/home/admin/Bounty/server/.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
